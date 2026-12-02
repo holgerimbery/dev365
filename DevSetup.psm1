@@ -206,7 +206,13 @@ function Get-InstalledApps {
         Install-Module Microsoft.WinGet.Client -Repository PSGallery -Scope CurrentUser -Force -ErrorAction Stop
     }
     Import-Module Microsoft.WinGet.Client -ErrorAction Stop
-    @(Get-WinGetPackage -ErrorAction Stop)
+    try { return @(Get-WinGetPackage -ErrorAction Stop) }
+    catch {
+        if ($_.Exception.Message -notmatch 'connecting to the catalog') { throw }
+        Write-DevStatus ACTION 'A WinGet source (often msstore) is unavailable; querying the winget source only. Manually installed apps will not be detected.'
+        try { @(Get-WinGetPackage -Source winget -ErrorAction Stop) }
+        catch { throw "WinGet catalog unavailable even for the winget source. Update App Installer from the Microsoft Store, then rerun. $($_.Exception.Message)" }
+    }
 }
 
 function Initialize-AppList {
