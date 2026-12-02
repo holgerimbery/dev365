@@ -1,0 +1,6 @@
+# Curated starter list. Initialize-AppList -Force can seed your installed apps.
+# IDs verified using winget search on 2026-12-02.
+# Dev tools
+Rustlang.Rustup
+RubyInstallerTeam.RubyWithDevKit.3.3
+Microsoft.VisualStudio.2022.BuildTools

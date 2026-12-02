@@ -1,0 +1,18 @@
+[
+  {
+    "Source": "terminal-settings.json",
+    "Target": "%LOCALAPPDATA%\\Packages\\Microsoft.WindowsTerminal_8wekyb3d8bbwe\\LocalState\\settings.json"
+  },
+  {
+    "Source": ".gitconfig",
+    "Target": "%USERPROFILE%\\.gitconfig"
+  },
+  {
+    "Source": "ssh-config",
+    "Target": "%USERPROFILE%\\.ssh\\config"
+  },
+  {
+    "Source": "Microsoft.PowerShell_profile.ps1",
+    "Target": "%DEVSETUP_PROFILE%"
+  }
+]
