@@ -150,7 +150,7 @@ InModuleScope DevSetup {
             Set-Content (Join-Path $fixture 'config\Microsoft.PowerShell_profile.ps1') '# canonical'
             Set-Content (Join-Path $fixture 'config\links.json') '[{"Source":"Microsoft.PowerShell_profile.ps1","Target":"%DEVSETUP_PROFILE%"}]'
             Mock Set-ConfigLinks { throw 'No link writes in preview' }
-            Migrate-PowerShellSetup -Root $fixture -ProfilePath $hostPath -LegacyRoot (Join-Path $fixture 'absent') -WhatIf
+            Migrate-PowerShellSetup -Root $fixture -ProfilePath $hostPath -LegacyRoot (Join-Path $fixture 'absent') -LocalRoot (Join-Path $fixture 'dev-absent') -WhatIf
             Test-Path (Join-Path $fixture 'config\profile.custom.ps1') | Should -Be $false
             @(Get-ChildItem $fixture -Recurse -Filter '*.bak-*').Count | Should -Be 0
             Assert-MockCalled Set-ConfigLinks -Times 0 -Exactly -Scope It
@@ -162,7 +162,7 @@ InModuleScope DevSetup {
             Set-Content (Join-Path $fixture 'config\Microsoft.PowerShell_profile.ps1') '# canonical'
             Set-Content (Join-Path $fixture 'config\links.json') '[{"Source":"Microsoft.PowerShell_profile.ps1","Target":"%DEVSETUP_PROFILE%"}]'
             Set-Content (Join-Path $fixture 'config\profile.custom.ps1') '$keepMe = 99'
-            { Migrate-PowerShellSetup -Root $fixture -ProfilePath $hostPath -LegacyRoot (Join-Path $fixture 'absent') } | Should -Throw
+            { Migrate-PowerShellSetup -Root $fixture -ProfilePath $hostPath -LegacyRoot (Join-Path $fixture 'absent') -LocalRoot (Join-Path $fixture 'dev-absent') } | Should -Throw '*already exists and differs*'
             (Get-Content (Join-Path $fixture 'config\profile.custom.ps1') -Raw) | Should -Match '\$keepMe = 99'
         }
 
