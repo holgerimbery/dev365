@@ -542,10 +542,14 @@ function Get-OneDrivePSModules {
             foreach ($manifest in @(Get-ChildItem -LiteralPath $folder.FullName -Recurse -File -Filter "$($folder.Name).psd1")) {
                 try {
                     $data = Import-PowerShellDataFile -LiteralPath $manifest.FullName
+                    # Indexer access: manifests may omit keys, and strict mode rejects missing property access.
                     $records += [pscustomobject]@{
-                        Version = [version]$data.ModuleVersion; Description = $data.Description
-                        RequiredModules = @($data.RequiredModules); PowerShellVersion = $data.PowerShellVersion
-                        Editions = @($data.CompatiblePSEditions); Architecture = $data.ProcessorArchitecture
+                        Version = $(if ($data['ModuleVersion']) { [version]$data['ModuleVersion'] } else { $null })
+                        Description = $data['Description']
+                        RequiredModules = $(if ($data['RequiredModules']) { @($data['RequiredModules']) } else { @() })
+                        PowerShellVersion = $data['PowerShellVersion']
+                        Editions = $(if ($data['CompatiblePSEditions']) { @($data['CompatiblePSEditions']) } else { @() })
+                        Architecture = $data['ProcessorArchitecture']
                     }
                 } catch { Write-Warning "Cannot read manifest $($manifest.FullName): $($_.Exception.Message)" }
             }
@@ -563,8 +567,8 @@ function Get-OneDrivePSModules {
                 } catch { Write-Warning "Gallery lookup failed for $($folder.Name): $($_.Exception.Message)" }
             }
             [pscustomobject]@{
-                Name = $folder.Name; Folder = $folder.FullName; Version = $(if ($best) { "$($best.Version)" } else { 'Unknown' })
-                Description = $(if ($best) { $best.Description } else { 'No readable manifest; review vendor documentation.' })
+                Name = $folder.Name; Folder = $folder.FullName; Version = $(if ($best -and $best.Version) { "$($best.Version)" } else { 'Unknown' })
+                Description = $(if ($best -and $best.Description) { $best.Description } else { 'No readable manifest; review vendor documentation.' })
                 Dependencies = $(if ($best) { $best.RequiredModules } else { @() })
                 RequiredPowerShell = $(if ($best) { $best.PowerShellVersion } else { '' })
                 Editions = $(if ($best) { $best.Editions } else { @() })
