@@ -261,6 +261,30 @@ InModuleScope DevSetup {
             Assert-MockCalled Save-DevModule -Times 1 -Exactly
         }
 
+        It 'inventories manifests that omit optional keys without warnings' {
+            $disabled = Join-Path $TestDrive 'disabled-modules'
+            $moduleDir = Join-Path $disabled 'Example.OldModule\1.0.0'
+            New-Item -ItemType Directory -Path $moduleDir -Force | Out-Null
+            Set-Content (Join-Path $moduleDir 'Example.OldModule.psd1') "@{`n    ModuleVersion = '1.0.0'`n    Description = 'Legacy module'`n    GUID = 'f0c9a3e9-49c5-4d63-8bae-36f0d4f4a1c9'`n}`n"
+            $savedModulePath = $env:PSModulePath
+            $savedProfile = $global:PROFILE
+            try {
+                $env:PSModulePath = Join-Path $TestDrive 'empty-module-path'
+                $global:PROFILE = [pscustomobject]@{ CurrentUserCurrentHost = (Join-Path $TestDrive 'profile\Microsoft.PowerShell_profile.ps1') }
+                $actual = @(Get-OneDrivePSModules -DisabledModulesPath $disabled -WarningVariable caught)
+            } finally {
+                $env:PSModulePath = $savedModulePath
+                $global:PROFILE = $savedProfile
+            }
+            @($caught).Count | Should -Be 0
+            $actual.Count | Should -Be 1
+            $actual[0].Name | Should -Be 'Example.OldModule'
+            $actual[0].Version | Should -Be '1.0.0'
+            $actual[0].Description | Should -Be 'Legacy module'
+            @($actual[0].Editions).Count | Should -Be 0
+            @($actual[0].Dependencies).Count | Should -Be 0
+        }
+
         It 'captures Windows and selected WSL configuration without touching other saved distributions' {
             $userPath = Join-Path $fixture 'user'
             New-Item -ItemType Directory -Path $userPath -Force | Out-Null
